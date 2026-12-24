@@ -7,7 +7,6 @@ import {
   LockKeyhole,
   RefreshCw,
   ShieldCheck,
-  Volume2,
 } from 'lucide-react';
 
 type LoginMode = 'citizen' | 'admin';
@@ -35,6 +34,37 @@ function App() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const userId = (form.elements.namedItem('user-id') as HTMLInputElement).value.trim();
+    const password = (form.elements.namedItem('password') as HTMLInputElement).value;
+    const otp = (form.elements.namedItem('otp') as HTMLInputElement).value;
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phonePattern = /^(\+91)?\d{10}$/;
+    const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
+    const otpPattern = /^\d{6}$/;
+
+    if (!userId) {
+      alert('Please enter your User ID or Admin ID.');
+      return;
+    }
+    if (userId.includes('@') && !emailPattern.test(userId)) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+    if (/^\+?\d+$/.test(userId) && !phonePattern.test(userId)) {
+      alert('Please enter a valid 10-digit Indian mobile number, optionally starting with +91.');
+      return;
+    }
+    if (!passwordPattern.test(password)) {
+      alert('Password must be at least 8 characters and include a letter, a number and a symbol.');
+      return;
+    }
+    if (!otpPattern.test(otp)) {
+      alert('Please enter the 6-digit OTP.');
+      return;
+    }
+
     setNotice('This student project is a user-interface demonstration. No login request was sent.');
   }
 
@@ -149,10 +179,6 @@ function App() {
                     </div>
                     <input className="field-input sm:flex-1" id="captcha" name="captcha" type="text" inputMode="text" autoComplete="off" placeholder="Enter the code shown" required />
                   </div>
-                  <button className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#176c77] underline decoration-[#a6c8c9] underline-offset-4" type="button" onClick={() => handleAction('The audio CAPTCHA alternative')}>
-                    <Volume2 size={14} aria-hidden="true" />
-                    Use an accessible text alternative
-                  </button>
                 </div>
 
                 <div>
